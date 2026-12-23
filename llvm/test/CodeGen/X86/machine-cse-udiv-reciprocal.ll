@@ -5,10 +5,15 @@ define dso_local void @foo(ptr noalias nofree noundef captures(none) %a, i64 nou
 ; CHECK-LABEL: foo:
 ; CHECK:       # %bb.0: # %entry
 ; CHECK-NEXT:    testl %edx, %edx
-; CHECK-NEXT:    jle .LBB0_9
+; CHECK-NEXT:    jle .LBB0_8
 ; CHECK-NEXT:  # %bb.1: # %iter.check
 ; CHECK-NEXT:    movl %edx, %ecx
 ; CHECK-NEXT:    vpbroadcastq %rsi, %zmm0
+; CHECK-NEXT:    vmovddup {{.*#+}} xmm1 = [1.0E+0,1.0E+0]
+; CHECK-NEXT:    # xmm1 = mem[0,0]
+; CHECK-NEXT:    vcvtuqq2pd {ru-sae}, %zmm0, %zmm2
+; CHECK-NEXT:    vdivsd {rd-sae}, %xmm2, %xmm1, %xmm1
+; CHECK-NEXT:    vbroadcastsd %xmm1, %zmm1
 ; CHECK-NEXT:    cmpl $32, %edx
 ; CHECK-NEXT:    jae .LBB0_3
 ; CHECK-NEXT:  # %bb.2:
@@ -22,11 +27,6 @@ define dso_local void @foo(ptr noalias nofree noundef captures(none) %a, i64 nou
 ; CHECK-NEXT:    andl $67108863, %eax # imm = 0x3FFFFFF
 ; CHECK-NEXT:    shlq $8, %rax
 ; CHECK-NEXT:    xorl %edx, %edx
-; CHECK-NEXT:    vcvtuqq2pd {ru-sae}, %zmm0, %zmm1
-; CHECK-NEXT:    vmovddup {{.*#+}} xmm2 = [1.0E+0,1.0E+0]
-; CHECK-NEXT:    # xmm2 = mem[0,0]
-; CHECK-NEXT:    vdivsd {rd-sae}, %xmm1, %xmm2, %xmm1
-; CHECK-NEXT:    vbroadcastsd %xmm1, %zmm1
 ; CHECK-NEXT:    .p2align 4
 ; CHECK-NEXT:  .LBB0_4: # %vector.body
 ; CHECK-NEXT:    # =>This Inner Loop Header: Depth=1
@@ -99,18 +99,12 @@ define dso_local void @foo(ptr noalias nofree noundef captures(none) %a, i64 nou
 ; CHECK-NEXT:    jne .LBB0_4
 ; CHECK-NEXT:  # %bb.5: # %middle.block
 ; CHECK-NEXT:    cmpl %ecx, %r8d
-; CHECK-NEXT:    je .LBB0_9
+; CHECK-NEXT:    je .LBB0_8
 ; CHECK-NEXT:  # %bb.6: # %vec.epilog.iter.check
 ; CHECK-NEXT:    testb $24, %cl
-; CHECK-NEXT:    je .LBB0_10
-; CHECK-NEXT:  .LBB0_7: # %vec.epilog.ph
-; CHECK-NEXT:    vcvtuqq2pd {ru-sae}, %zmm0, %zmm1
-; CHECK-NEXT:    vmovddup {{.*#+}} xmm2 = [1.0E+0,1.0E+0]
-; CHECK-NEXT:    # xmm2 = mem[0,0]
-; CHECK-NEXT:    vdivsd {rd-sae}, %xmm1, %xmm2, %xmm1
-; CHECK-NEXT:    vbroadcastsd %xmm1, %zmm1
+; CHECK-NEXT:    je .LBB0_9
 ; CHECK-NEXT:    .p2align 4
-; CHECK-NEXT:  .LBB0_8: # %vec.epilog.vector.body
+; CHECK-NEXT:  .LBB0_7: # %vec.epilog.vector.body
 ; CHECK-NEXT:    # =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    vmovdqu64 (%rdi,%r8,8), %zmm2
 ; CHECK-NEXT:    vcvtuqq2pd {rd-sae}, %zmm2, %zmm3
@@ -130,33 +124,33 @@ define dso_local void @foo(ptr noalias nofree noundef captures(none) %a, i64 nou
 ; CHECK-NEXT:    vmovdqu64 %zmm2, (%rdi,%r8,8)
 ; CHECK-NEXT:    addq $8, %r8
 ; CHECK-NEXT:    cmpq %r8, %rcx
-; CHECK-NEXT:    jne .LBB0_8
-; CHECK-NEXT:  .LBB0_9: # %for.cond.cleanup
+; CHECK-NEXT:    jne .LBB0_7
+; CHECK-NEXT:  .LBB0_8: # %for.cond.cleanup
 ; CHECK-NEXT:    vzeroupper
 ; CHECK-NEXT:    retq
 ; CHECK-NEXT:    .p2align 4
-; CHECK-NEXT:  .LBB0_12: # in Loop: Header=BB0_10 Depth=1
+; CHECK-NEXT:  .LBB0_11: # in Loop: Header=BB0_9 Depth=1
 ; CHECK-NEXT:    xorl %edx, %edx
 ; CHECK-NEXT:    divq %rsi
-; CHECK-NEXT:  .LBB0_13: # %for.body.split
-; CHECK-NEXT:    # in Loop: Header=BB0_10 Depth=1
+; CHECK-NEXT:  .LBB0_12: # %for.body.split
+; CHECK-NEXT:    # in Loop: Header=BB0_9 Depth=1
 ; CHECK-NEXT:    movq %rax, (%rdi,%r8,8)
 ; CHECK-NEXT:    incq %r8
 ; CHECK-NEXT:    cmpq %r8, %rcx
-; CHECK-NEXT:    je .LBB0_9
-; CHECK-NEXT:  .LBB0_10: # %for.body
+; CHECK-NEXT:    je .LBB0_8
+; CHECK-NEXT:  .LBB0_9: # %for.body
 ; CHECK-NEXT:    # =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    movq (%rdi,%r8,8), %rax
 ; CHECK-NEXT:    movq %rax, %rdx
 ; CHECK-NEXT:    orq %rsi, %rdx
 ; CHECK-NEXT:    shrq $32, %rdx
-; CHECK-NEXT:    jne .LBB0_12
-; CHECK-NEXT:  # %bb.11: # in Loop: Header=BB0_10 Depth=1
+; CHECK-NEXT:    jne .LBB0_11
+; CHECK-NEXT:  # %bb.10: # in Loop: Header=BB0_9 Depth=1
 ; CHECK-NEXT:    # kill: def $eax killed $eax killed $rax
 ; CHECK-NEXT:    xorl %edx, %edx
 ; CHECK-NEXT:    divl %esi
 ; CHECK-NEXT:    # kill: def $eax killed $eax def $rax
-; CHECK-NEXT:    jmp .LBB0_13
+; CHECK-NEXT:    jmp .LBB0_12
 entry:
   %0 = and i32 %n, 7
   %cmp = icmp eq i32 %0, 0

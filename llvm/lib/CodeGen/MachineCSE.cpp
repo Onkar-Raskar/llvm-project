@@ -395,8 +395,9 @@ bool MachineCSEImpl::isCSECandidate(MachineInstr *MI) {
       MI->isFakeUse())
     return false;
 
-  // Ignore copies.
-  if (MI->isCopyLike())
+  // Ignore copies, except subregister copies which
+  // PerformTrivialCopyPropagation does not coalesce.
+  if (MI->isCopyLike() && !(MI->isCopy() && MI->getOperand(1).getSubReg()))
     return false;
 
   // Ignore stuff that we obviously can't move.
@@ -805,20 +806,20 @@ bool MachineCSEImpl::PerformCSE(MachineDomTreeNode *Node) {
 // to exclude instrs created by PRE that won't be CSEed later.
 bool MachineCSEImpl::isPRECandidate(MachineInstr *MI,
                                     SmallSet<MCRegister, 8> &PhysRefs) {
-  if (!isCSECandidate(MI) ||
-      MI->isNotDuplicable() ||
-      MI->mayLoad() ||
-      TII->isAsCheapAsAMove(*MI) ||
-      MI->getNumDefs() != 1 ||
-      MI->getNumExplicitDefs() != 1)
+  if (!isCSECandidate(MI) || MI->isNotDuplicable() ||
+      (TII->isAsCheapAsAMove(*MI) &&
+       !(MI->isCopy() && MI->getOperand(1).getSubReg())) ||
+      MI->getNumDefs() != 1 || MI->getNumExplicitDefs() != 1)
     return false;
 
   for (const MachineOperand &MO : MI->operands()) {
-    if (MO.isReg() && !MO.getReg().isVirtual()) {
+    if (MO.isReg() && MO.getReg() && !MO.getReg().isVirtual()) {
       if (MO.isDef())
         return false;
-      else
-        PhysRefs.insert(MO.getReg());
+      if (!isCallerPreservedOrConstPhysReg(MO.getReg().asMCReg(), *MI,
+                                           MI->getOperandNo(&MO), *MI->getMF(),
+                                           *TRI, *TII))
+        PhysRefs.insert(MO.getReg().asMCReg());
     }
   }
 
@@ -946,11 +947,16 @@ bool MachineCSEImpl::run(MachineFunction &MF) {
   TRI = MF.getSubtarget().getRegisterInfo();
   MRI = &MF.getRegInfo();
   LookAheadLimit = TII->getMachineCSELookAheadLimit();
-  bool ChangedPRE, ChangedCSE;
-  ChangedPRE = PerformSimplePRE(DT);
-  ChangedCSE = PerformCSE(DT->getRootNode());
-  releaseMemory();
-  return ChangedPRE || ChangedCSE;
+  bool Changed = false;
+  bool ChangedPRE = false;
+  bool ChangedCSE = false;
+  do {
+    ChangedPRE = PerformSimplePRE(DT);
+    ChangedCSE = PerformCSE(DT->getRootNode());
+    Changed |= ChangedPRE || ChangedCSE;
+    releaseMemory();
+  } while (ChangedPRE && ChangedCSE);
+  return Changed;
 }
 
 PreservedAnalyses MachineCSEPass::run(MachineFunction &MF,
