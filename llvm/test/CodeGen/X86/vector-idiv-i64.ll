@@ -1317,10 +1317,10 @@ define <2 x i64> @test_divv_2i64_uniform(<2 x i64> %a, i64 %b) #0 {
 ; MULLQ-512-NEXT:    # kill: def $xmm0 killed $xmm0 def $zmm0
 ; MULLQ-512-NEXT:    vpbroadcastq %rdi, %xmm1
 ; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm2
-; MULLQ-512-NEXT:    vcvtuqq2pd {ru-sae}, %zmm1, %zmm3
-; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm4 = [1.0E+0,1.0E+0]
-; MULLQ-512-NEXT:    # xmm4 = mem[0,0]
-; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm3, %xmm4, %xmm3
+; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm3 = [1.0E+0,1.0E+0]
+; MULLQ-512-NEXT:    # xmm3 = mem[0,0]
+; MULLQ-512-NEXT:    vcvtusi2sd %rdi, {ru-sae}, %xmm3, %xmm4
+; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm4, %xmm3, %xmm3
 ; MULLQ-512-NEXT:    vbroadcastsd %xmm3, %zmm3
 ; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm3, %zmm2, %zmm2
 ; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm2, %zmm2
@@ -1413,10 +1413,10 @@ define <2 x i64> @test_remv_2i64_uniform(<2 x i64> %a, i64 %b) #0 {
 ; MULLQ-512-NEXT:    # kill: def $xmm0 killed $xmm0 def $zmm0
 ; MULLQ-512-NEXT:    vpbroadcastq %rdi, %xmm1
 ; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm2
-; MULLQ-512-NEXT:    vcvtuqq2pd {ru-sae}, %zmm1, %zmm3
-; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm4 = [1.0E+0,1.0E+0]
-; MULLQ-512-NEXT:    # xmm4 = mem[0,0]
-; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm3, %xmm4, %xmm3
+; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm3 = [1.0E+0,1.0E+0]
+; MULLQ-512-NEXT:    # xmm3 = mem[0,0]
+; MULLQ-512-NEXT:    vcvtusi2sd %rdi, {ru-sae}, %xmm3, %xmm4
+; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm4, %xmm3, %xmm3
 ; MULLQ-512-NEXT:    vbroadcastsd %xmm3, %zmm3
 ; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm3, %zmm2, %zmm2
 ; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm2, %zmm2
@@ -1582,10 +1582,10 @@ define <16 x i64> @test_divv_16i64_uniform(<16 x i64> %a, i64 %b) #0 {
 ; MULLQ-512-LABEL: test_divv_16i64_uniform:
 ; MULLQ-512:       # %bb.0:
 ; MULLQ-512-NEXT:    vpbroadcastq %rdi, %zmm2
-; MULLQ-512-NEXT:    vcvtuqq2pd {ru-sae}, %zmm2, %zmm3
-; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm4 = [1.0E+0,1.0E+0]
-; MULLQ-512-NEXT:    # xmm4 = mem[0,0]
-; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm3, %xmm4, %xmm3
+; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm3 = [1.0E+0,1.0E+0]
+; MULLQ-512-NEXT:    # xmm3 = mem[0,0]
+; MULLQ-512-NEXT:    vcvtusi2sd %rdi, {ru-sae}, %xmm3, %xmm4
+; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm4, %xmm3, %xmm3
 ; MULLQ-512-NEXT:    vbroadcastsd %xmm3, %zmm3
 ; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm4
 ; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm3, %zmm4, %zmm4
@@ -1711,23 +1711,23 @@ define <3 x i64> @test_divv_3i64_uniform(<3 x i64> %a, i64 %b) #0 {
 ; MULLQ-512:       # %bb.0:
 ; MULLQ-512-NEXT:    # kill: def $ymm0 killed $ymm0 def $zmm0
 ; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm1
-; MULLQ-512-NEXT:    vpbroadcastq %rdi, %ymm2
-; MULLQ-512-NEXT:    vcvtuqq2pd {ru-sae}, %zmm2, %zmm3
-; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm4 = [1.0E+0,1.0E+0]
-; MULLQ-512-NEXT:    # xmm4 = mem[0,0]
-; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm3, %xmm4, %xmm3
-; MULLQ-512-NEXT:    vbroadcastsd %xmm3, %zmm3
-; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm3, %zmm1, %zmm1
+; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm2 = [1.0E+0,1.0E+0]
+; MULLQ-512-NEXT:    # xmm2 = mem[0,0]
+; MULLQ-512-NEXT:    vcvtusi2sd %rdi, {ru-sae}, %xmm2, %xmm3
+; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm3, %xmm2, %xmm2
+; MULLQ-512-NEXT:    vbroadcastsd %xmm2, %zmm2
+; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm2, %zmm1, %zmm1
 ; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm1, %zmm1
-; MULLQ-512-NEXT:    vpmullq %ymm2, %ymm1, %ymm4
+; MULLQ-512-NEXT:    vpbroadcastq %rdi, %ymm3
+; MULLQ-512-NEXT:    vpmullq %ymm3, %ymm1, %ymm4
 ; MULLQ-512-NEXT:    vpsubq %ymm4, %ymm0, %ymm0
 ; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm4
-; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm3, %zmm4, %zmm3
-; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm3, %zmm3
-; MULLQ-512-NEXT:    vpaddq %ymm3, %ymm1, %ymm1
-; MULLQ-512-NEXT:    vpmullq %ymm2, %ymm3, %ymm3
-; MULLQ-512-NEXT:    vpsubq %ymm3, %ymm0, %ymm0
-; MULLQ-512-NEXT:    vpcmpnltuq %ymm2, %ymm0, %k0
+; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm2, %zmm4, %zmm2
+; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm2, %zmm2
+; MULLQ-512-NEXT:    vpaddq %ymm2, %ymm1, %ymm1
+; MULLQ-512-NEXT:    vpmullq %ymm3, %ymm2, %ymm2
+; MULLQ-512-NEXT:    vpsubq %ymm2, %ymm0, %ymm0
+; MULLQ-512-NEXT:    vpcmpnltuq %ymm3, %ymm0, %k0
 ; MULLQ-512-NEXT:    vpmovm2q %k0, %ymm0
 ; MULLQ-512-NEXT:    vpsubq %ymm0, %ymm1, %ymm0
 ; MULLQ-512-NEXT:    retq
@@ -1817,26 +1817,26 @@ define <4 x i64> @test_sremv_4i64_uniform(<4 x i64> %a, i64 %b) #0 {
 define <6 x i64> @test_divv_6i64_uniform(<6 x i64> %a, i64 %b) #0 {
 ; MULLQ-512-LABEL: test_divv_6i64_uniform:
 ; MULLQ-512:       # %bb.0:
-; MULLQ-512-NEXT:    vpbroadcastq %rdi, %zmm1
-; MULLQ-512-NEXT:    vcvtuqq2pd {ru-sae}, %zmm1, %zmm2
-; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm3 = [1.0E+0,1.0E+0]
-; MULLQ-512-NEXT:    # xmm3 = mem[0,0]
-; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm2, %xmm3, %xmm2
-; MULLQ-512-NEXT:    vbroadcastsd %xmm2, %zmm2
-; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm3
-; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm2, %zmm3, %zmm3
-; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm3, %zmm3
-; MULLQ-512-NEXT:    vpmullq %zmm1, %zmm3, %zmm4
+; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm1 = [1.0E+0,1.0E+0]
+; MULLQ-512-NEXT:    # xmm1 = mem[0,0]
+; MULLQ-512-NEXT:    vcvtusi2sd %rdi, {ru-sae}, %xmm1, %xmm2
+; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm2, %xmm1, %xmm1
+; MULLQ-512-NEXT:    vbroadcastsd %xmm1, %zmm1
+; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm2
+; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm1, %zmm2, %zmm2
+; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm2, %zmm2
+; MULLQ-512-NEXT:    vpbroadcastq %rdi, %zmm3
+; MULLQ-512-NEXT:    vpmullq %zmm3, %zmm2, %zmm4
 ; MULLQ-512-NEXT:    vpsubq %zmm4, %zmm0, %zmm0
 ; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm4
-; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm2, %zmm4, %zmm2
-; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm2, %zmm2
-; MULLQ-512-NEXT:    vpaddq %zmm2, %zmm3, %zmm3
-; MULLQ-512-NEXT:    vpmullq %zmm1, %zmm2, %zmm2
-; MULLQ-512-NEXT:    vpsubq %zmm2, %zmm0, %zmm0
-; MULLQ-512-NEXT:    vpcmpnltuq %zmm1, %zmm0, %k0
+; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm1, %zmm4, %zmm1
+; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm1, %zmm1
+; MULLQ-512-NEXT:    vpaddq %zmm1, %zmm2, %zmm2
+; MULLQ-512-NEXT:    vpmullq %zmm3, %zmm1, %zmm1
+; MULLQ-512-NEXT:    vpsubq %zmm1, %zmm0, %zmm0
+; MULLQ-512-NEXT:    vpcmpnltuq %zmm3, %zmm0, %k0
 ; MULLQ-512-NEXT:    vpmovm2q %k0, %zmm0
-; MULLQ-512-NEXT:    vpsubq %zmm0, %zmm3, %zmm0
+; MULLQ-512-NEXT:    vpsubq %zmm0, %zmm2, %zmm0
 ; MULLQ-512-NEXT:    retq
 ;
 ; MULLQ-256-LABEL: test_divv_6i64_uniform:
@@ -1885,12 +1885,13 @@ define <4 x i64> @test_divv_4i64_uniform_load(<4 x i64> %a, ptr %p) #0 {
 ; MULLQ-512-LABEL: test_divv_4i64_uniform_load:
 ; MULLQ-512:       # %bb.0:
 ; MULLQ-512-NEXT:    # kill: def $ymm0 killed $ymm0 def $zmm0
-; MULLQ-512-NEXT:    vpbroadcastq (%rdi), %ymm1
+; MULLQ-512-NEXT:    movq (%rdi), %rax
+; MULLQ-512-NEXT:    vpbroadcastq %rax, %ymm1
 ; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm2
-; MULLQ-512-NEXT:    vcvtuqq2pd {ru-sae}, %zmm1, %zmm3
-; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm4 = [1.0E+0,1.0E+0]
-; MULLQ-512-NEXT:    # xmm4 = mem[0,0]
-; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm3, %xmm4, %xmm3
+; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm3 = [1.0E+0,1.0E+0]
+; MULLQ-512-NEXT:    # xmm3 = mem[0,0]
+; MULLQ-512-NEXT:    vcvtusi2sd %rax, {ru-sae}, %xmm3, %xmm4
+; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm4, %xmm3, %xmm3
 ; MULLQ-512-NEXT:    vbroadcastsd %xmm3, %zmm3
 ; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm3, %zmm2, %zmm2
 ; MULLQ-512-NEXT:    vcvtpd2uqq {rd-sae}, %zmm2, %zmm2
@@ -1942,10 +1943,10 @@ define <8 x i64> @test_masked_divv_8i64_uniform(<8 x i64> %a, i64 %b, <8 x i1> %
 ; MULLQ-512-LABEL: test_masked_divv_8i64_uniform:
 ; MULLQ-512:       # %bb.0:
 ; MULLQ-512-NEXT:    vpbroadcastq %rdi, %zmm1
-; MULLQ-512-NEXT:    vcvtuqq2pd {ru-sae}, %zmm1, %zmm2
-; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm3 = [1.0E+0,1.0E+0]
-; MULLQ-512-NEXT:    # xmm3 = mem[0,0]
-; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm2, %xmm3, %xmm2
+; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm2 = [1.0E+0,1.0E+0]
+; MULLQ-512-NEXT:    # xmm2 = mem[0,0]
+; MULLQ-512-NEXT:    vcvtusi2sd %rdi, {ru-sae}, %xmm2, %xmm3
+; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm3, %xmm2, %xmm2
 ; MULLQ-512-NEXT:    vbroadcastsd %xmm2, %zmm2
 ; MULLQ-512-NEXT:    vcvtuqq2pd {rd-sae}, %zmm0, %zmm3
 ; MULLQ-512-NEXT:    vmulpd {rd-sae}, %zmm2, %zmm3, %zmm3
@@ -2097,10 +2098,10 @@ define void @test_divv_8i64_uniform_loop(ptr noalias %a, i64 %b, i64 %n) #0 {
 ; MULLQ-512-LABEL: test_divv_8i64_uniform_loop:
 ; MULLQ-512:       # %bb.0: # %entry
 ; MULLQ-512-NEXT:    vpbroadcastq %rsi, %zmm0
-; MULLQ-512-NEXT:    vcvtuqq2pd {ru-sae}, %zmm0, %zmm1
-; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm2 = [1.0E+0,1.0E+0]
-; MULLQ-512-NEXT:    # xmm2 = mem[0,0]
-; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm1, %xmm2, %xmm1
+; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm1 = [1.0E+0,1.0E+0]
+; MULLQ-512-NEXT:    # xmm1 = mem[0,0]
+; MULLQ-512-NEXT:    vcvtusi2sd %rsi, {ru-sae}, %xmm1, %xmm2
+; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm2, %xmm1, %xmm1
 ; MULLQ-512-NEXT:    vbroadcastsd %xmm1, %zmm1
 ; MULLQ-512-NEXT:    .p2align 4
 ; MULLQ-512-NEXT:  .LBB38_1: # %loop
@@ -2214,10 +2215,10 @@ define void @test_masked_divv_8i64_uniform_loop(ptr noalias %a, i64 %b, i64 %n, 
 ; MULLQ-512-LABEL: test_masked_divv_8i64_uniform_loop:
 ; MULLQ-512:       # %bb.0: # %entry
 ; MULLQ-512-NEXT:    vpbroadcastq %rsi, %zmm0
-; MULLQ-512-NEXT:    vcvtuqq2pd {ru-sae}, %zmm0, %zmm1
-; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm2 = [1.0E+0,1.0E+0]
-; MULLQ-512-NEXT:    # xmm2 = mem[0,0]
-; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm1, %xmm2, %xmm1
+; MULLQ-512-NEXT:    vmovddup {{.*#+}} xmm1 = [1.0E+0,1.0E+0]
+; MULLQ-512-NEXT:    # xmm1 = mem[0,0]
+; MULLQ-512-NEXT:    vcvtusi2sd %rsi, {ru-sae}, %xmm1, %xmm2
+; MULLQ-512-NEXT:    vdivsd {rd-sae}, %xmm2, %xmm1, %xmm1
 ; MULLQ-512-NEXT:    vbroadcastsd %xmm1, %zmm1
 ; MULLQ-512-NEXT:    .p2align 4
 ; MULLQ-512-NEXT:  .LBB39_1: # %loop

@@ -52135,11 +52135,15 @@ static SDValue combineInt64DivRemViaFPReciprocal(SDNode *N, bool IsSigned,
 
   // b_rcp = round_down(1.0 / round_up(double(b)))
   SDValue Recip;
-  if (DAG.getSplatValue(B)) {
+  if (SDValue SplatB = DAG.getSplatValue(B)) {
     // Every lane of a uniform b is the same, so divide lane 0 with a scalar
     // divide and broadcast the result.
-    SDValue SclB = extractSubVector(UToF(B, RU), 0, DAG, DL, 128);
     SDValue SclOne = DAG.getConstantFP(1.0, DL, MVT::v2f64);
+    SDValue SclB =
+        !IsSigned && Subtarget.is64Bit() && SplatB.getValueType() == MVT::i64
+            ? DAG.getNode(X86ISD::SCALAR_UINT_TO_FP_RND, DL, MVT::v2f64, SclOne,
+                          SplatB, RU) // vcvtusi2sd {ru-sae}
+            : extractSubVector(UToF(B, RU), 0, DAG, DL, 128);
     SDValue SclRecip = DAG.getNode(X86ISD::FDIVS_RND, DL, MVT::v2f64, SclOne,
                                    SclB, RD); // vdivsd {rd-sae}
     Recip = DAG.getNode(X86ISD::VBROADCAST, DL, FPVT, SclRecip); // vbroadcastsd
